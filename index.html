@@ -1,74 +1,371 @@
-<!doctype html>
+
+
+<!DOCTYPE html>
+
 <html lang="tr">
+
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#080d1b">
-  <meta name="description" content="ALI SPECTRA - Kişisel Görsel Analiz ve Görüntü İyileştirme Sistemi">
-  <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="styles.css">
-  <title>ALI SPECTRA</title>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<meta name="theme-color" content="#080e1c">
+
+<title>ALI SPECTRA</title>
+
+<style>
+
+*{box-sizing:border-box}
+
+body{margin:0;background:#080e1c;color:#f4f8ff;font-family:Arial,sans-serif}
+
+main{max-width:850px;margin:auto;padding:25px 18px}
+
+header{text-align:center;padding:30px 0 35px}
+
+header img{width:145px;height:auto;max-height:145px;object-fit:contain}
+
+h1{letter-spacing:5px;margin:15px 0 8px}
+
+.tag{color:#68baff;letter-spacing:3px;font-size:11px}
+
+.welcome{color:#aebdd2;margin-top:28px}
+
+h2{margin-top:30px}
+
+.panel{background:#111e32;border:1px solid #29415e;border-radius:17px;padding:20px;margin:16px 0}
+
+button,.upload{background:#176dc4;color:white;border:0;border-radius:10px;padding:13px 17px;font-size:15px;font-weight:bold;cursor:pointer}
+
+button:disabled{opacity:.4}
+
+input[type=file]{display:none}
+
+.upload{display:inline-block}
+
+.preview{width:100%;max-height:430px;object-fit:contain;margin-top:18px;border-radius:10px;background:#080e1c}
+
+.control{margin:22px 0}
+
+.control label{display:flex;justify-content:space-between;margin-bottom:10px;color:#dce8f8}
+
+input[type=range]{width:100%;accent-color:#43aaff}
+
+select{background:#0b1527;color:white;border:1px solid #34506e;border-radius:8px;padding:12px;width:100%;font-size:16px}
+
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+
+.secondary{background:#243b58}
+
+.note{color:#9cacc1;font-size:13px;line-height:1.5}
+
+.status{color:#72c5ff;margin-top:15px}
+
+footer{text-align:center;color:#788da8;font-size:12px;padding:30px}
+
+</style>
+
 </head>
+
 <body>
-  <main class="app-shell">
-    <header class="brand">
-      <div class="lens" aria-hidden="true"><span>AS</span></div>
-      <div class="brand-name">ALI <b>SPECTRA</b></div>
-      <div class="tagline">ADVANCED VISUAL INTELLIGENCE</div>
-      <div class="rule"></div>
-      <p class="welcome">Görsel analiz çalışma alanı</p>
-    </header>
 
-    <section class="section-head">
-      <div>
-        <p class="eyebrow">ÇALIŞMA ALANI</p>
-        <h1>Modüller</h1>
-      </div>
-      <span class="version">ÖN SÜRÜM 0.1</span>
-    </section>
+<main>
 
-    <section class="module-grid" aria-label="Analiz modülleri">
-      <button class="module" data-module="Görüntü iyileştirme"><span class="module-icon">◈</span><strong>Görüntü iyileştirme</strong><small>Parlaklık, kontrast, keskinlik</small></button>
-      <button class="module" data-module="Yüz analizi"><span class="module-icon">◎</span><strong>Yüz analizi</strong><small>Görünür özelliklerin betimlenmesi</small></button>
-      <button class="module" data-module="Plaka analizi"><span class="module-icon">▤</span><strong>Plaka analizi</strong><small>Plaka bölgesi ve metin okuma</small></button>
-      <button class="module" data-module="Fiziksel özellik analizi"><span class="module-icon">◉</span><strong>Fiziksel özellik analizi</strong><small>Görünüş, kıyafet ve duruş</small></button>
-      <button class="module" data-module="Araç ve nesne analizi"><span class="module-icon">◇</span><strong>Araç ve nesne analizi</strong><small>Görüntüdeki nesneleri inceleme</small></button>
-      <button class="module" data-module="Ölçüm ve ölçek referansları"><span class="module-icon">⌗</span><strong>Ölçüm ve ölçek</strong><small>Referans nesneyle yaklaşık ölçüm</small></button>
-      <button class="module" data-module="Video analizi"><span class="module-icon">▷</span><strong>Video analizi</strong><small>Kare çıkarma ve hareket inceleme</small></button>
-      <button class="module" data-module="Karşılaştırma ve raporlama"><span class="module-icon">⇄</span><strong>Karşılaştırma ve raporlama</strong><small>Görüntü karşılaştırma ve PDF</small></button>
-    </section>
+<header>
 
-    <aside class="privacy-note">
-      <span class="privacy-mark">●</span>
-      <div><strong>Gizlilik öncelikli tasarım</strong><p>İlk sürümde dosyalar cihazda tutulacak. Bu başlangıç ekranı henüz analiz işlemi yapmaz.</p></div>
-    </aside>
-    <footer>ALI SPECTRA <span>•</span> KİŞİSEL ÇALIŞMA SİSTEMİ</footer>
-  </main>
-  <section class="workspace" id="imageWorkspace" hidden aria-label="Görüntü iyileştirme çalışma alanı">
-    <div class="workspace-head">
-      <div><p class="eyebrow">ALI SPECTRA / MODÜL 01</p><h2>Görüntü iyileştirme</h2></div>
-      <button class="close-button" id="closeWorkspace" type="button" aria-label="Kapat">✕</button>
-    </div>
-    <p class="workspace-note">Görüntü cihazında işlenir. Orijinal dosya değiştirilmez; dışa aktarma ayrı bir kopya oluşturur.</p>
-    <label class="file-button" for="imageInput">Fotoğraf seç</label>
-    <input id="imageInput" type="file" accept="image/*" hidden>
-    <p class="file-name" id="fileName">Henüz fotoğraf seçilmedi.</p>
-    <div class="preview-wrap"><canvas id="imageCanvas" aria-label="Görüntü önizlemesi"></canvas><p id="emptyPreview">Fotoğraf seçtiğinde burada görünecek.</p></div>
-    <div class="control-grid">
-      <label>Parlaklık <output id="brightnessValue">100%</output><input id="brightness" type="range" min="0" max="200" value="100"></label>
-      <label>Kontrast <output id="contrastValue">100%</output><input id="contrast" type="range" min="0" max="200" value="100"></label>
-      <label>Keskinlik <output id="sharpnessValue">0</output><input id="sharpness" type="range" min="0" max="100" value="0"></label>
-      <label>Büyütme <output id="zoomValue">1×</output>
-        <select id="zoom"><option value="1">1× - Orijinal boyut</option><option value="2">2×</option><option value="4">4×</option><option value="8">8×</option></select>
-      </label>
-    </div>
-    <div class="action-row">
-      <button class="secondary-button" id="resetImage" type="button">Ayarları sıfırla</button>
-      <button class="primary-button" id="saveImage" type="button" disabled>İşlenmiş kopyayı kaydet</button>
-    </div>
-    <p class="technical-note" id="technicalNote">Keskinlik ve büyütme, tarayıcıdaki standart görüntü işlemleridir. Yapay zekâ süper çözünürlük uygulanmaz.</p>
-  </section>
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="app.js"></script>
+<img src="logo.png" alt="ALI SPECTRA logo"
+
+onerror="this.style.display='none'">
+
+<h1>ALI SPECTRA</h1>
+
+<div class="tag">ADVANCED VISUAL INTELLIGENCE</div>
+
+<p class="welcome">Görsel analiz çalışma alanı</p>
+
+</header>
+
+<h2>Görüntü iyileştirme</h2>
+
+<section class="panel">
+
+<p>İşlemek istediğin fotoğrafı seç.</p>
+
+<label class="upload" for="photo">Fotoğraf seç</label>
+
+<input id="photo" type="file" accept="image/*">
+
+<img id="preview" class="preview" alt="Fotoğraf önizlemesi" hidden>
+
+<div id="controls" hidden>
+
+<div class="control">
+
+<label>Parlaklık <span id="bv">100%</span></label>
+
+<input id="brightness" type="range" min="0" max="200" value="100">
+
+</div>
+
+<div class="control">
+
+<label>Kontrast <span id="cv">100%</span></label>
+
+<input id="contrast" type="range" min="0" max="200" value="100">
+
+</div>
+
+<div class="control">
+
+<label>Keskinlik <span id="sv">0</span></label>
+
+<input id="sharpness" type="range" min="0" max="100" value="0">
+
+</div>
+
+<div class="control">
+
+<label>Büyütme oranı</label>
+
+<select id="scale">
+
+<option value="1">Normal boyut</option>
+
+<option value="2">2x büyütme</option>
+
+<option value="4">4x büyütme</option>
+
+<option value="8">8x büyütme</option>
+
+</select>
+
+</div>
+
+<div class="actions">
+
+<button id="download">İşlenmiş kopyayı kaydet</button>
+
+<button class="secondary" id="reset">Ayarları sıfırla</button>
+
+</div>
+
+<p class="note">İşlem tarayıcıda, cihaz üzerinde yapılır. Orijinal dosyan korunur. Büyütme yeni görüntü ayrıntısı garanti etmez.</p>
+
+<p class="status" id="status">Fotoğraf hazır.</p>
+
+</div>
+
+</section>
+
+<section class="panel">
+
+<h3>Diğer modüller</h3>
+
+<p class="note">Yüz, plaka, fiziksel özellik, araç-nesne, ölçüm ve video analiz modülleri sonraki geliştirme aşamalarında eklenecektir.</p>
+
+</section>
+
+<footer>ALI SPECTRA · ADVANCED VISUAL INTELLIGENCE</footer>
+
+</main>
+
+<script>
+
+const photo=document.getElementById('photo');
+
+const preview=document.getElementById('preview');
+
+const controls=document.getElementById('controls');
+
+const brightness=document.getElementById('brightness');
+
+const contrast=document.getElementById('contrast');
+
+const sharpness=document.getElementById('sharpness');
+
+const scale=document.getElementById('scale');
+
+const status=document.getElementById('status');
+
+let original=null;
+
+photo.addEventListener('change',()=>{
+
+ const file=photo.files[0];
+
+ if(!file)return;
+
+ if(!file.type.startsWith('image/'))return;
+
+ const reader=new FileReader();
+
+ reader.onload=()=>{
+
+  const img=new Image();
+
+  img.onload=()=>{
+
+   original=img;
+
+   preview.src=reader.result;
+
+   preview.hidden=false;
+
+   controls.hidden=false;
+
+   render();
+
+  };
+
+  img.src=reader.result;
+
+ };
+
+ reader.readAsDataURL(file);
+
+});
+
+function sharpen(ctx,w,h,amount){
+
+ if(amount<=0)return;
+
+ const image=ctx.getImageData(0,0,w,h);
+
+ const src=image.data;
+
+ const copy=new Uint8ClampedArray(src);
+
+ const strength=amount/100;
+
+ for(let y=1;y<h-1;y++){
+
+  for(let x=1;x<w-1;x++){
+
+   const i=(y*w+x)*4;
+
+   for(let c=0;c<3;c++){
+
+    const center=copy[i+c]*5;
+
+    const around=copy[i-4+c]+copy[i+4+c]+
+
+      copy[i-w*4+c]+copy[i+w*4+c];
+
+    src[i+c]=copy[i+c]+(center-around)*strength*.25;
+
+   }
+
+  }
+
+ }
+
+ ctx.putImageData(image,0,0);
+
+}
+
+function render(){
+
+ if(!original)return;
+
+ const factor=Number(scale.value);
+
+ const w=Math.min(original.naturalWidth*factor,6000);
+
+ const h=Math.min(original.naturalHeight*factor,6000);
+
+ const canvas=document.createElement('canvas');
+
+ canvas.width=w;canvas.height=h;
+
+ const ctx=canvas.getContext('2d');
+
+ ctx.filter=`brightness(${brightness.value}%) contrast(${contrast.value}%)`;
+
+ ctx.drawImage(original,0,0,w,h);
+
+ ctx.filter='none';
+
+ sharpen(ctx,w,h,Number(sharpness.value));
+
+ preview.src=canvas.toDataURL('image/png');
+
+ status.textContent=`Hazır · ${w} × ${h} piksel`;
+
+}
+
+[brightness,contrast,sharpness,scale].forEach(el=>{
+
+ el.addEventListener('input',()=>{
+
+  document.getElementById('bv').textContent=brightness.value+'%';
+
+  document.getElementById('cv').textContent=contrast.value+'%';
+
+  document.getElementById('sv').textContent=sharpness.value;
+
+  render();
+
+ });
+
+});
+
+document.getElementById('reset').addEventListener('click',()=>{
+
+ brightness.value=100;
+
+ contrast.value=100;
+
+ sharpness.value=0;
+
+ scale.value=1;
+
+ document.getElementById('bv').textContent='100%';
+
+ document.getElementById('cv').textContent='100%';
+
+ document.getElementById('sv').textContent='0';
+
+ render();
+
+});
+
+document.getElementById('download').addEventListener('click',()=>{
+
+ if(!original)return;
+
+ const factor=Number(scale.value);
+
+ const canvas=document.createElement('canvas');
+
+ canvas.width=Math.min(original.naturalWidth*factor,6000);
+
+ canvas.height=Math.min(original.naturalHeight*factor,6000);
+
+ const ctx=canvas.getContext('2d');
+
+ ctx.filter=`brightness(${brightness.value}%) contrast(${contrast.value}%)`;
+
+ ctx.drawImage(original,0,0,canvas.width,canvas.height);
+
+ ctx.filter='none';
+
+ sharpen(ctx,canvas.width,canvas.height,Number(sharpness.value));
+
+ const link=document.createElement('a');
+
+ link.download='ALI-SPECTRA-iyilestirilmis.png';
+
+ link.href=canvas.toDataURL('image/png');
+
+ link.click();
+
+ status.textContent='İşlenmiş kopya indirildi.';
+
+});
+
+</script>
+
 </body>
+
 </html>
