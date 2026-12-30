@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#080d1b">
+  <meta name="description" content="ALI SPECTRA - Kişisel Görsel Analiz ve Görüntü İyileştirme Sistemi">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="styles.css">
+  <title>ALI SPECTRA</title>
+</head>
+<body>
+  <main class="app-shell">
+    <header class="brand">
+      <div class="lens" aria-hidden="true"><span>AS</span></div>
+      <div class="brand-name">ALI <b>SPECTRA</b></div>
+      <div class="tagline">ADVANCED VISUAL INTELLIGENCE</div>
+      <div class="rule"></div>
+      <p class="welcome">Görsel analiz çalışma alanı</p>
+    </header>
+
+    <section class="section-head">
+      <div>
+        <p class="eyebrow">ÇALIŞMA ALANI</p>
+        <h1>Modüller</h1>
+      </div>
+      <span class="version">ÖN SÜRÜM 0.1</span>
+    </section>
+
+    <section class="module-grid" aria-label="Analiz modülleri">
+      <button class="module" data-module="Görüntü iyileştirme"><span class="module-icon">◈</span><strong>Görüntü iyileştirme</strong><small>Parlaklık, kontrast, keskinlik</small></button>
+      <button class="module" data-module="Yüz analizi"><span class="module-icon">◎</span><strong>Yüz analizi</strong><small>Görünür özelliklerin betimlenmesi</small></button>
+      <button class="module" data-module="Plaka analizi"><span class="module-icon">▤</span><strong>Plaka analizi</strong><small>Plaka bölgesi ve metin okuma</small></button>
+      <button class="module" data-module="Fiziksel özellik analizi"><span class="module-icon">◉</span><strong>Fiziksel özellik analizi</strong><small>Görünüş, kıyafet ve duruş</small></button>
+      <button class="module" data-module="Araç ve nesne analizi"><span class="module-icon">◇</span><strong>Araç ve nesne analizi</strong><small>Görüntüdeki nesneleri inceleme</small></button>
+      <button class="module" data-module="Ölçüm ve ölçek referansları"><span class="module-icon">⌗</span><strong>Ölçüm ve ölçek</strong><small>Referans nesneyle yaklaşık ölçüm</small></button>
+      <button class="module" data-module="Video analizi"><span class="module-icon">▷</span><strong>Video analizi</strong><small>Kare çıkarma ve hareket inceleme</small></button>
+      <button class="module" data-module="Karşılaştırma ve raporlama"><span class="module-icon">⇄</span><strong>Karşılaştırma ve raporlama</strong><small>Görüntü karşılaştırma ve PDF</small></button>
+    </section>
+
+    <aside class="privacy-note">
+      <span class="privacy-mark">●</span>
+      <div><strong>Gizlilik öncelikli tasarım</strong><p>İlk sürümde dosyalar cihazda tutulacak. Bu başlangıç ekranı henüz analiz işlemi yapmaz.</p></div>
+    </aside>
+    <footer>ALI SPECTRA <span>•</span> KİŞİSEL ÇALIŞMA SİSTEMİ</footer>
+  </main>
+  <section class="workspace" id="imageWorkspace" hidden aria-label="Görüntü iyileştirme çalışma alanı">
+    <div class="workspace-head">
+      <div><p class="eyebrow">ALI SPECTRA / MODÜL 01</p><h2>Görüntü iyileştirme</h2></div>
+      <button class="close-button" id="closeWorkspace" type="button" aria-label="Kapat">✕</button>
+    </div>
+    <p class="workspace-note">Görüntü cihazında işlenir. Orijinal dosya değiştirilmez; dışa aktarma ayrı bir kopya oluşturur.</p>
+    <label class="file-button" for="imageInput">Fotoğraf seç</label>
+    <input id="imageInput" type="file" accept="image/*" hidden>
+    <p class="file-name" id="fileName">Henüz fotoğraf seçilmedi.</p>
+    <div class="preview-wrap"><canvas id="imageCanvas" aria-label="Görüntü önizlemesi"></canvas><p id="emptyPreview">Fotoğraf seçtiğinde burada görünecek.</p></div>
+    <div class="control-grid">
+      <label>Parlaklık <output id="brightnessValue">100%</output><input id="brightness" type="range" min="0" max="200" value="100"></label>
+      <label>Kontrast <output id="contrastValue">100%</output><input id="contrast" type="range" min="0" max="200" value="100"></label>
+      <label>Keskinlik <output id="sharpnessValue">0</output><input id="sharpness" type="range" min="0" max="100" value="0"></label>
+      <label>Büyütme <output id="zoomValue">1×</output>
+        <select id="zoom"><option value="1">1× - Orijinal boyut</option><option value="2">2×</option><option value="4">4×</option><option value="8">8×</option></select>
+      </label>
+    </div>
+    <div class="action-row">
+      <button class="secondary-button" id="resetImage" type="button">Ayarları sıfırla</button>
+      <button class="primary-button" id="saveImage" type="button" disabled>İşlenmiş kopyayı kaydet</button>
+    </div>
+    <p class="technical-note" id="technicalNote">Keskinlik ve büyütme, tarayıcıdaki standart görüntü işlemleridir. Yapay zekâ süper çözünürlük uygulanmaz.</p>
+  </section>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
