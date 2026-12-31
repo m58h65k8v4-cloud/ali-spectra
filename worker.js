@@ -11,41 +11,31 @@ const reply = (body, status = 200) => new Response(JSON.stringify(body), {
 });
 function toBase64(bytes) {
   let binary = "";
-  for (let i = 0; i < bytes.length; i += 0x8000) {
-    binary += String.fromCharCode(...bytes.subarray(i, Math.min(i + 0x8000, bytes.length)));
-  }
+  for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, Math.min(i + 0x8000, bytes.length)));
   return btoa(binary);
 }
 function parseModelAnswer(value) {
-  if (value && typeof value === "object") return value;
-  if (typeof value !== "string") return null;
-  const text = value.trim();
-  if (!text) return null;
-  const unfenced = text.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "").trim();
-  try {
-    const parsed = JSON.parse(unfenced);
-    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) return parsed;
-  } catch (_) {}
-  // Some vision responses add a short explanation before/after the JSON.
-  const first = unfenced.indexOf("{");
-  const last = unfenced.lastIndexOf("}");
+  if (value && typeof value === "object" && !Array.isArray(value)) return value;
+  if (typeof value !== "string" || !value.trim()) return null;
+  const text = value.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "").trim();
+  try { const p = JSON.parse(text); if (p && typeof p === "object" && !Array.isArray(p)) return p; } catch (_) {}
+  const first = text.indexOf("{"); const last = text.lastIndexOf("}");
   if (first >= 0 && last > first) {
-    try {
-      const parsed = JSON.parse(unfenced.slice(first, last + 1));
-      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) return parsed;
-    } catch (_) {}
+    try { const p = JSON.parse(text.slice(first, last + 1)); if (p && typeof p === "object" && !Array.isArray(p)) return p; } catch (_) {}
   }
-  // A non-JSON answer is still a valid visual description; preserve it as prose.
   return { summary: text, response_format: "plain_text" };
 }
 function hasContent(report) {
-  if (!report || typeof report !== "object") return false;
-  return Object.values(report).some(value => {
-    if (typeof value === "string") return value.trim().length > 0;
-    if (Array.isArray(value)) return value.length > 0;
-    if (value && typeof value === "object") return Object.keys(value).length > 0;
-    return value !== null && value !== undefined;
-  });
+  return !!report && typeof report === "object" && Object.values(report).some(v =>
+    (typeof v === "string" && v.trim().length > 0) || (Array.isArray(v) && v.length > 0) ||
+    (v && typeof v === "object" && Object.keys(v).length > 0) || (typeof v === "number" || typeof v === "boolean")
+  );
+}
+function answerFrom(result, key) {
+  const value = result?.[key];
+  if (typeof value === "string" && value.trim()) return value.trim();
+  if (value && typeof value === "object") return JSON.stringify(value);
+  return "";
 }
 export default {
   async fetch(request, env) {
@@ -58,27 +48,41 @@ export default {
         const form = await request.formData();
         const file = form.get("image");
         if (!file || typeof file.arrayBuffer !== "function") return reply({ ok: false, error: "Fotoğraf sunucuya ulaşmadı." }, 400);
-        if (file.size <= 0) return reply({ ok: false, error: "Fotoğraf dosyası boş." }, 400);
+        if (!file.size) return reply({ ok: false, error: "Fotoğraf dosyası boş." }, 400);
         if (file.size > MAX_BYTES) return reply({ ok: false, error: "Dosya 8 MB sınırını aşıyor." }, 413);
         if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) return reply({ ok: false, error: "JPG, PNG veya WebP formatı gerekli." }, 415);
 
-        const dataUri = `data:${file.type};base64,${toBase64(new Uint8Array(await file.arrayBuffer()))}`;
-        const question = `Fotoğrafı dikkatle incele ve Türkçe, somut bir görsel analiz yaz. Yalnızca görüntüde gerçekten seçilebilen bilgileri aktar; tahminleri gerçek gibi sunma. Şu başlıklarla JSON nesnesi döndür: {"summary":"Genel değerlendirme", "scene":"Sahne ve ortam", "objects":["Görülen nesneler"], "vehicles":["Görülen araçlar"], "plates_and_text":["Yalnızca net okunabilen plaka ve yazılar; okunmuyorsa belirt"], "visible_human_attributes":["Yalnızca görünür kıyafet, duruş ve genel özellikler; kimlik belirleme yok"], "limitations":["Görüntüden çıkarılamayan hususlar"]}. Her alanı doldurmak zorunda değilsin; kanıt yoksa boş dizi veya kısa açıklama kullan. Görüntüde olmayan ayrıntı uydurma. Kişi kimliği tanıma, kilo tahmini ve gürültü azaltma yapma. Boy/mesafe ölçümü için güvenilir ölçek referansı yoksa ölçü tahmini yapma.`;
-        const modelResult = await env.AI.run(MODEL, {
-          task: "query", image: dataUri, question,
-          reasoning: true, temperature: 0.1, max_tokens: 1800
-        });
-        const answer = modelResult?.answer ?? modelResult?.response ?? null;
-        const analysis = parseModelAnswer(answer);
+        const bytes = new Uint8Array(await file.arrayBuffer());
+        const image = `data:${file.type};base64,${toBase64(bytes)}`;
+        const question = "Describe this image in Turkish. Report only clearly visible facts: scene, objects, vehicles, readable text if any, and important visual limitations. Do not identify people, infer identity, estimate weight, or invent details. If a license plate or text is not clearly readable, say so. Give a concise but useful paragraph.";
+
+        // Primary: open-ended visual query. Fallback: caption task if query returns no usable text.
+        const queryResult = await env.AI.run(MODEL, { task: "query", image, question, reasoning: true, temperature: 0.2, max_tokens: 1200 });
+        let rawAnswer = answerFrom(queryResult, "answer") || answerFrom(queryResult, "response");
+        let usedTask = "query";
+        let captionResult = null;
+        if (!rawAnswer) {
+          captionResult = await env.AI.run(MODEL, { task: "caption", image, caption_length: "long" });
+          rawAnswer = answerFrom(captionResult, "caption");
+          usedTask = "caption_fallback";
+        }
+        const analysis = parseModelAnswer(rawAnswer);
         if (!hasContent(analysis)) {
           return reply({
             ok: false,
-            error: "Yapay zekâ servisi boş yanıt döndürdü. Bu nedenle analiz tamamlandı olarak işaretlenmedi.",
-            diagnostic: { model: MODEL, receivedAnswer: answer !== null, resultKeys: modelResult && typeof modelResult === "object" ? Object.keys(modelResult) : [] }
+            error: "Yapay zekâ modeli fotoğraf için kullanılabilir bir yanıt üretmedi. Analiz tamamlanmadı.",
+            diagnostic: {
+              model: MODEL,
+              queryResultKeys: queryResult && typeof queryResult === "object" ? Object.keys(queryResult) : [],
+              queryFinishReason: queryResult?.finish_reason ?? null,
+              captionResultKeys: captionResult && typeof captionResult === "object" ? Object.keys(captionResult) : [],
+              captionFinishReason: captionResult?.finish_reason ?? null
+            }
           }, 502);
         }
+        if (typeof analysis === "object" && !analysis.summary && rawAnswer) analysis.summary = rawAnswer;
         return reply({
-          ok: true, model: MODEL, analysis,
+          ok: true, model: MODEL, task: usedTask, analysis,
           source_file: { name: file.name, type: file.type, size: file.size },
           retention: "Uygulama fotoğrafı kalıcı depolamaya kaydetmez."
         });
