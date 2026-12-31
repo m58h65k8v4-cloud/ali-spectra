@@ -1,17 +1,22 @@
-# ALI SPECTRA — Integrated V1
-Bu paket tek fotoğraf yükleme arayüzünü Cloudflare Workers AI görsel modeline bağlar.
+# ALI SPECTRA – Integrated V1 (analysis response fix)
 
-Dosyalar: `index.html`, `worker.js`, `wrangler.jsonc`, `.assetsignore`.
-Mevcut depodaki `logo.png` dosyasını KORUYUN; ZIP'e dahil değildir.
+This package updates the existing Cloudflare Worker + static page integration.
 
-## GitHub
-Bu dört dosyayı repo köküne ekleyin/değiştirin. `logo.png` dosyasını silmeyin. Cloudflare deploy komutu `npx wrangler deploy` olarak kalabilir. Worker config AI binding ve `/api/*` Worker yönlendirmesini ekler.
+## Files
+- `index.html`: upload UI and readable Turkish report rendering. A success message is shown only after a non-empty report has been received.
+- `worker.js`: Cloudflare Worker endpoint using Workers AI model `@cf/moondream/moondream3.1-9B-A2B`. It validates the uploaded image, normalizes JSON or plain-text model answers, and returns an error instead of an empty report.
+- `wrangler.jsonc`: existing deployment configuration.
+- `.assetsignore`: excludes Worker/config files from static assets.
 
-## Bu sürümün gerçek kapsamı
-Moondream 3.1 ile tek çağrıda genel görsel soru-cevap/analiz yapılır. Nesne, araç, sahne, okunabilir yazı/plaka ve insanın görünür özellikleri raporlanır. Plaka OCR ve marka/model tespiti kesin değildir; görüntü kalitesine ve model yanıtına bağlıdır. Ayrı doğrulanmış plaka OCR motoru, otomatik fotoğraf iyileştirme, deblur, super-resolution, nesne kutuları ve yerel kalite ölçümü bu ilk sürümde henüz yoktur. Gürültü azaltma ve kişi kimliği belirleme yoktur.
+## Deploy
+1. In the GitHub `ali-spectra` repository, replace `index.html` and `worker.js` with these versions. Keep the existing `logo.png` in the repository root; this ZIP intentionally does not include or replace it.
+2. Commit the changes to `main`.
+3. Cloudflare should deploy from the connected GitHub repository. If automatic deployment is not enabled, trigger a deployment from the existing Worker project.
+4. Open `https://ali-spectra.g9pzmjd669.workers.dev/api/health`. It should return JSON with `ok: true` and the model ID.
+5. Upload a test photo and start analysis. The page should show a readable report. If the model returns no content or the API fails, the page will show an error and will not claim the analysis completed.
 
-## Kontrol
-Deploy sonrası `https://ali-spectra.g9pzmjd669.workers.dev/api/health` adresini açın. `ok:true` beklenir. Sonra küçük bir JPG ile test edin.
+## Important limitations
+This is an initial image-question-answering integration, not a complete forensic or professional enhancement suite. It does not perform identity recognition, denoising, weight estimation, verified license-plate recognition, super-resolution, or deblurring. Model output can be wrong and is not definitive evidence. Original uploads are not saved to persistent storage by this application code.
 
-## Gizlilik ve maliyet
-Dosya uygulamada kalıcı depolanmaz; analiz için Cloudflare Workers AI'ye gönderilir. AI çağrıları Neuron tüketir; ücretsiz günlük tahsis aşılırsa istekler durabilir. Worker endpoint'i herkese açık URL olduğundan kişisel kullanıma açmadan önce Cloudflare Access veya erişim kontrolü eklenmesi önerilir.
+## Security
+The API currently allows cross-origin requests. Before public production use, add suitable access control/rate limiting and review Cloudflare account settings.
